@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>90 Days — The Challenge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: #1e1e2e;
+      --border-bright: #2e2e4e;
+      --text: #e8e8f0;
+      --muted: #5a5a7a;
+      --accent: #7c3aed;
+      --accent-glow: rgba(124, 58, 237, 0.25);
+      --accent-light: #a78bfa;
+      --done: #10b981;
+      --done-glow: rgba(16, 185, 129, 0.2);
+      --today: #f59e0b;
+      --today-glow: rgba(245, 158, 11, 0.2);
+      --danger: #ef4444;
+      --radius: 8px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      background: rgba(10, 10, 15, 0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent-light);
+    }
+
+    .logo span { color: var(--muted); }
+
+    .live-clock {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+    }
+
+    .live-clock.pulse-green { color: var(--done); text-shadow: 0 0 20px var(--done-glow); }
+    .live-clock.pulse-amber { color: var(--today); text-shadow: 0 0 20px var(--today-glow); animation: pulse-amber 1s ease-in-out infinite alternate; }
+
+    @keyframes pulse-amber {
+      from { opacity: 1; }
+      to { opacity: 0.65; }
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      padding: 3rem 2rem 2rem;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .day-counter {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .day-number {
+      font-family: 'Space Mono', monospace;
+      font-size: 5rem;
+      font-weight: 700;
+      color: var(--accent-light);
+      line-height: 1;
+    }
+
+    .day-label {
+      font-size: 1.1rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .hero-subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      border-radius: 3px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 0 2rem 2rem;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-value.green { color: var(--done); }
+    .stat-value.amber { color: var(--today); }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 2px;
+    }
+
+    /* ── Tonight CTA ── */
+    .tonight-card {
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border-bright);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .tonight-card.completed {
+      border-color: var(--done);
+      background: var(--done-glow);
+    }
+
+    .tonight-card.locked {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .tonight-info { flex: 1; }
+    .tonight-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 4px; }
+    .tonight-day { font-size: 1.1rem; font-weight: 600; }
+    .tonight-time {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--accent-light);
+      margin-top: 2px;
+    }
+
+    .toggle-btn {
+      width: 52px; height: 28px;
+      border-radius: 14px;
+      border: 2px solid var(--border-bright);
+      background: var(--border);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.25s;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn::after {
+      content: '';
+      position: absolute;
+      left: 3px; top: 3px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: all 0.25s;
+    }
+
+    .toggle-btn.on {
+      border-color: var(--done);
+      background: var(--done);
+    }
+
+    .toggle-btn.on::after {
+      left: calc(100% - 21px);
+      background: #fff;
+    }
+
+    /* ── Grid ── */
+    .grid-section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      user-select: none;
+    }
+
+    .day-cell:hover:not(.future):not(.today) {
+      border-color: var(--border-bright);
+      background: var(--border);
+    }
+
+    .day-cell.done {
+      background: var(--done-glow);
+      border-color: var(--done);
+    }
+
+    .day-cell.done .cell-num { color: var(--done); }
+
+    .day-cell.today {
+      border-color: var(--today);
+      background: var(--today-glow);
+      cursor: pointer;
+    }
+
+    .day-cell.today .cell-num { color: var(--today); }
+
+    .day-cell.future {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .day-cell.missed {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .day-cell.missed .cell-num { color: var(--danger); }
+
+    .cell-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .cell-check {
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    /* ── Reset button ── */
+    .reset-wrap {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border-bright);
+      color: var(--muted);
+      padding: 0.5rem 1.25rem;
+      border-radius: var(--radius);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface);
+      border: 1px solid var(--done);
+      color: var(--done);
+      padding: 0.75rem 1.5rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { border-color: var(--danger); color: var(--danger); }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-bright);
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 420px;
+      width: 90%;
+    }
+
+    .modal h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .modal p { color: var(--muted); font-size: 0.875rem; margin-bottom: 1.5rem; }
+
+    .modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn-primary:hover { opacity: 0.85; }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-bright);
+      color: var(--muted);
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+    @media (max-width: 600px) {
+      .day-grid { grid-template-columns: repeat(9, 1fr); gap: 5px; }
+      .day-number { font-size: 3.5rem; }
+      .stats-row { gap: 1rem; }
+      .tonight-card { flex-direction: column; align-items: flex-start; }
+      header { padding: 0 1rem; }
+      .live-clock { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">90<span>/</span>DAYS</div>
+  <div class="live-clock" id="clock">--:--:--</div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="day-counter">
+      <div class="day-number" id="heroDay">—</div>
+      <div class="day-label">&nbsp;/ 90</div>
+    </div>
+    <div class="hero-subtitle" id="heroDate">Loading...</div>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressPct">0%</span>
+        <span id="progressLabel">0 of 90 days complete</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-value green" id="statDone">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value amber" id="statStreak">0</div>
+      <div class="stat-label">Streak</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="statLeft">90</div>
+      <div class="stat-label">Remaining</div>
+    </div>
+  </div>
+
+  <!-- Tonight card -->
+  <div class="tonight-card" id="tonightCard">
+    <div class="tonight-info">
+      <div class="tonight-title">Tonight's Check-in</div>
+      <div class="tonight-day" id="tonightLabel">Day —</div>
+      <div class="tonight-time">After 8:30 PM</div>
+    </div>
+    <div class="toggle-btn" id="tonightToggle" onclick="toggleTonight()"></div>
+  </div>
+
+  <!-- 90-day grid -->
+  <div class="grid-section">
+    <div class="section-header">
+      <div class="section-title">All 90 Days</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:var(--done)"></span>Done</span>
+        <span><span class="legend-dot" style="background:var(--today)"></span>Today</span>
+        <span><span class="legend-dot" style="background:var(--danger)"></span>Missed</span>
+      </div>
+    </div>
+    <div class="day-grid" id="dayGrid"></div>
+
+    <div class="reset-wrap">
+      <button class="reset-btn" onclick="showResetModal()">↺ Reset challenge</button>
+    </div>
+  </div>
+</main>
+
+<!-- Reset modal -->
+<div class="modal-overlay" id="resetModal" style="display:none">
+  <div class="modal">
+    <h2>Reset the 90-Day Challenge?</h2>
+    <p>This will erase all your progress and start fresh from today. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="hideResetModal()">Cancel</button>
+      <button class="btn-primary" onclick="resetChallenge()">Yes, reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '';
+  let state = { days: {}, currentDay: 1, startDate: null, stats: {} };
+
+  // ── Clock ──
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    const clock = document.getElementById('clock');
+    clock.textContent = `${h}:${m}:${s}`;
+
+    const totalMinutes = now.getHours() * 60 + now.getMinutes();
+    const checkInTime = 20 * 60 + 30; // 8:30 PM
+    const todayDayData = state.days[state.currentDay];
+    const todayDone = todayDayData && todayDayData.completed;
+
+    if (todayDone) {
+      clock.className = 'live-clock pulse-green';
+    } else if (totalMinutes >= checkInTime) {
+      clock.className = 'live-clock pulse-amber';
+    } else {
+      clock.className = 'live-clock';
+    }
+  }
+
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ── Fetch & render ──
+  async function loadAll() {
+    const [configRes, daysRes, statsRes] = await Promise.all([
+      fetch(`${API}/api/config`).then(r => r.json()),
+      fetch(`${API}/api/days`).then(r => r.json()),
+      fetch(`${API}/api/stats`).then(r => r.json()),
+    ]);
+
+    state.startDate = configRes.start_date;
+    state.currentDay = Math.min(Math.max(statsRes.current_day, 1), 90);
+    state.stats = statsRes;
+
+    // Index days by day_number
+    state.days = {};
+    for (const d of daysRes) state.days[d.day_number] = d;
+
+    renderHero();
+    renderStats();
+    renderTonightCard();
+    renderGrid();
+  }
+
+  function renderHero() {
+    document.getElementById('heroDay').textContent = state.currentDay;
+    const start = new Date(state.startDate + 'T00:00:00');
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('heroDate').textContent = `Started ${start.toLocaleDateString('en-IN', options)}`;
+
+    const done = Object.values(state.days).filter(d => d.completed).length;
+    const pct = Math.round((done / 90) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressLabel').textContent = `${done} of 90 days complete`;
+  }
+
+  function renderStats() {
+    const done = Object.values(state.days).filter(d => d.completed).length;
+    document.getElementById('statDone').textContent = done;
+    document.getElementById('statLeft').textContent = 90 - done;
+
+    // Streak: consecutive done days ending at current
+    let streak = 0;
+    for (let i = state.currentDay; i >= 1; i--) {
+      if (state.days[i] && state.days[i].completed) streak++;
+      else break;
+    }
+    document.getElementById('statStreak').textContent = streak;
+  }
+
+  function renderTonightCard() {
+    const label = document.getElementById('tonightLabel');
+    const toggle = document.getElementById('tonightToggle');
+    const card = document.getElementById('tonightCard');
+    label.textContent = `Day ${state.currentDay}`;
+
+    const d = state.days[state.currentDay];
+    const done = d && d.completed;
+
+    toggle.className = 'toggle-btn' + (done ? ' on' : '');
+    card.className = 'tonight-card' + (done ? ' completed' : '');
+
+    // Lock if before 8:30 PM
+    const now = new Date();
+    const totalMinutes = now.getHours() * 60 + now.getMinutes();
+    if (totalMinutes < 20 * 60 + 30 && !done) {
+      card.title = 'Available after 8:30 PM';
+    }
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('dayGrid');
+    grid.innerHTML = '';
+
+    for (let i = 1; i <= 90; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+      const d = state.days[i];
+      const done = d && d.completed;
+
+      if (i < state.currentDay) {
+        cell.classList.add(done ? 'done' : 'missed');
+        cell.onclick = done ? null : () => markDay(i, true);
+      } else if (i === state.currentDay) {
+        cell.classList.add('today');
+        cell.onclick = () => toggleTonight();
+      } else {
+        cell.classList.add('future');
+      }
+
+      cell.innerHTML = `
+        <div class="cell-num">${String(i).padStart(2,'0')}</div>
+        <div class="cell-check">${done ? '✓' : ''}</div>
+      `;
+      grid.appendChild(cell);
+    }
+  }
+
+  // ── Actions ──
+  async function toggleTonight() {
+    const now = new Date();
+    const totalMinutes = now.getHours() * 60 + now.getMinutes();
+    const d = state.days[state.currentDay];
+    const currentlyDone = d && d.completed;
+
+    if (!currentlyDone && totalMinutes < 20 * 60 + 30) {
+      showToast('Check-in unlocks at 8:30 PM tonight', 'error');
+      return;
+    }
+
+    await markDay(state.currentDay, !currentlyDone);
+  }
+
+  async function markDay(dayNum, completed) {
+    await fetch(`${API}/api/days/${dayNum}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ completed })
+    });
+
+    if (!state.days[dayNum]) state.days[dayNum] = { day_number: dayNum };
+    state.days[dayNum].completed = completed ? 1 : 0;
+
+    renderHero();
+    renderStats();
+    renderTonightCard();
+    renderGrid();
+
+    if (completed) showToast(`Day ${dayNum} complete! ✓`);
+    else showToast(`Day ${dayNum} unmarked`);
+  }
+
+  function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (type ? ' ' + type : '');
+    setTimeout(() => t.className = 'toast' + (type ? ' ' + type : ''), 2500);
+  }
+
+  function showResetModal() { document.getElementById('resetModal').style.display = 'flex'; }
+  function hideResetModal() { document.getElementById('resetModal').style.display = 'none'; }
+
+  async function resetChallenge() {
+    const today = new Date().toISOString().split('T')[0];
+    await fetch(`${API}/api/config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ start_date: today })
+    });
+    hideResetModal();
+    showToast('Challenge reset — Day 1 starts now!');
+    await loadAll();
+  }
+
+  // ── Init ──
+  loadAll();
+  setInterval(renderTonightCard, 30000); // refresh toggle state every 30s
+</script>
+</body>
+</html>
